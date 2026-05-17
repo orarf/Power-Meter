@@ -16,7 +16,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    ThingsBoardClient tb(argv[1], "110.78.19.59:1883");
+    ThingsBoardClient tb(argv[1], "tb-web.tricommtha.com:1883");
     tb.connect();
 
     sqlite3 *dbA9 = nullptr;
