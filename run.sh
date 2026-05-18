@@ -8,7 +8,7 @@ EXECUTABLE="/usr/local/bin/power-tag"
 
 # ตรวจสอบว่ามี Token ส่งผ่านมาทาง Environment Variable หรือไม่ 
 # ถ้าไม่มีให้ใช้ค่า Default ที่ระบุไว้ในนี้
-TOKEN=${TB_TOKEN:-"bc3spt1kmyu5kydg8suh"}
+TOKEN=${TB_TOKEN:-'jJQl5@bMy0S#$/hmxtOo'}
 
 if [ -f "$EXECUTABLE" ]; then
     echo "Running with Token: $TOKEN"

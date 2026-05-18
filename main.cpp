@@ -2,7 +2,6 @@
 #include "Read_iPM2xxx.h"
 #include "ThingsBoardClient.h"
 #include "energy_calc.h"
-
 #include <sqlite3.h>
 #include <chrono>
 #include <iostream>
@@ -16,7 +15,7 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    ThingsBoardClient tb(argv[1], "tb-web.tricommtha.com:1883");
+    ThingsBoardClient tb(argv[1], "tb-web.tricommtha.com", 1883);
     tb.connect();
 
     sqlite3 *dbA9 = nullptr;
@@ -155,14 +154,14 @@ int main(int argc, char *argv[]) {
                         "WHERE strftime('%Y-%m-%d %H', timestamp, 'unixepoch', 'localtime') = "
                         "strftime('%Y-%m-%d %H', 'now', '-1 hour', 'localtime');";
                 
-                    sqlite3_stmt* stmt = nullptr;
-                    sqlite3_prepare_v2(dbPM, sql, -1, &stmt, nullptr);
+                    sqlite3_stmt* stmtHour  = nullptr;
+                    sqlite3_prepare_v2(dbPM, sql, -1, &stmtHour , nullptr);
                 
                     double hourly_kwh = 0.0;
-                    if (sqlite3_step(stmt) == SQLITE_ROW) {
-                        hourly_kwh = sqlite3_column_double(stmt, 0);
+                    if (sqlite3_step(stmtHour ) == SQLITE_ROW) {
+                        hourly_kwh = sqlite3_column_double(stmtHour , 0);
                     }
-                    sqlite3_finalize(stmt);
+                    sqlite3_finalize(stmtHour );
                 
                     // 👉 ส่งขึ้น ThingsBoard
                     JsonDocument energyHourdoc;
@@ -206,14 +205,14 @@ int main(int argc, char *argv[]) {
                     "WHERE strftime('%Y-%m-%d', timestamp, 'unixepoch', 'localtime') = "
                     "strftime('%Y-%m-%d', 'now', '-1 day', 'localtime');";
 
-                sqlite3_stmt* stmt = nullptr;
-                sqlite3_prepare_v2(dbPM, sql, -1, &stmt, nullptr);
+                sqlite3_stmt* stmtDay = nullptr;
+                sqlite3_prepare_v2(dbPM, sql, -1, &stmtDay, nullptr);
 
                 double daily_kwh = 0.0;
-                if (sqlite3_step(stmt) == SQLITE_ROW) {
-                    daily_kwh = sqlite3_column_double(stmt, 0);
+                if (sqlite3_step(stmtDay) == SQLITE_ROW) {
+                    daily_kwh = sqlite3_column_double(stmtDay, 0);
                 }
-                sqlite3_finalize(stmt);
+                sqlite3_finalize(stmtDay);
             
                 // 2. ส่งขึ้น ThingsBoard
                 JsonDocument energyDayDoc;
@@ -258,14 +257,14 @@ int main(int argc, char *argv[]) {
                     "WHERE strftime('%Y-%m', timestamp, 'unixepoch', 'localtime') = "
                     "strftime('%Y-%m', 'now', '-1 month', 'localtime');";
 
-                sqlite3_stmt* stmt = nullptr;
-                sqlite3_prepare_v2(dbPM, sql, -1, &stmt, nullptr);
+                sqlite3_stmt* stmtMonth = nullptr;
+                sqlite3_prepare_v2(dbPM, sql, -1, &stmtMonth, nullptr);
 
                 double monthly_kwh = 0.0;
-                if (sqlite3_step(stmt) == SQLITE_ROW) {
-                    monthly_kwh = sqlite3_column_double(stmt, 0);
+                if (sqlite3_step(stmtMonth) == SQLITE_ROW) {
+                    monthly_kwh = sqlite3_column_double(stmtMonth, 0);
                 }
-                sqlite3_finalize(stmt);
+                sqlite3_finalize(stmtMonth);
             
                 // 2. ส่งขึ้น ThingsBoard
                 JsonDocument energyMonthDoc;

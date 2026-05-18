@@ -24,7 +24,7 @@ RUN chmod 666 /workspace/iPM2xxx.db
 RUN chmod 666 /workspace/iA9MEM15.db
 
 # ตั้งค่า Token เป็น Environment Variable (สามารถเปลี่ยนตอน docker run ได้)
-ENV TB_TOKEN="pEgujBQots9Mq3pQY6lQ"
+ENV TB_TOKEN="jJQl5@bMy0S#$/hmxtOo"
 
 # สั่งรันผ่าน run.sh
 CMD ["/bin/bash", "/workspace/run.sh"]
