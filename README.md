@@ -51,6 +51,76 @@ The project includes a helper script to build and execute the application.
     ./build.sh
     ```
 
+### Run with Docker
+
+#### Run the published Docker Hub image (Windows PowerShell)
+
+```bash
+docker pull orarf/power-meter:latest
+
+$secureToken = Read-Host "ThingsBoard token" -AsSecureString
+$ptr = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secureToken)
+$tbToken = [Runtime.InteropServices.Marshal]::PtrToStringBSTR($ptr)
+
+docker rm -f power-meter 2>$null
+
+docker run -d --name power-meter --restart unless-stopped `
+  -e "TB_TOKEN=$tbToken" `
+  -e "TB_HOST=tb-web.tricommtha.com" `
+  -e "TB_PORT=1883" `
+  -e "MODBUS_HOST=192.168.100.28" `
+  -e "MODBUS_PORT=502" `
+  -e "I9_UNITS=100,101,102" `
+  -e "IPM_UNITS=1" `
+  -v power-meter-data:/workspace `
+  orarf/power-meter:latest
+
+[Runtime.InteropServices.Marshal]::ZeroFreeBSTR($ptr)
+Remove-Variable tbToken, secureToken, ptr
+```
+
+Paste these commands into PowerShell (not Command Prompt). Enter the ThingsBoard
+device access token when prompted; it will not be displayed while typing. The
+backtick must be the last character on each continued command line. Do not put
+the token directly in a command or commit it to source control.
+
+The command removes an existing container named `power-meter` before recreating
+it. The named volume `power-meter-data` is retained, so the SQLite databases
+survive container recreation.
+
+View container status and logs:
+
+```bash
+docker ps
+docker logs --tail 50 -f power-meter
+```
+
+Press `Ctrl+C` to stop following logs; this does not stop the container.
+
+Runtime environment variables:
+
+| Variable | Default | Description |
+|---|---|---|
+| `TB_TOKEN` | required | ThingsBoard device access token |
+| `TB_HOST` | `tb-web.tricommtha.com` | ThingsBoard MQTT host |
+| `TB_PORT` | `1883` | ThingsBoard MQTT port |
+| `MODBUS_HOST` | `192.168.100.28` | Modbus TCP gateway IP |
+| `MODBUS_PORT` | `502` | Modbus TCP port |
+| `I9_UNITS` | `100,101,102` | Comma-separated iA9MEM15 unit IDs |
+| `IPM_UNITS` | `1` | Comma-separated iPM2xxx unit IDs |
+
+The named volume preserves the SQLite databases across container restarts.
+
+#### Build the image locally
+
+To build from the project directory instead of pulling the published image:
+
+```bash
+docker build -t power-meter .
+```
+
+The image build compiles the application and Paho MQTT C from source.
+
 ## Database Schema
 
 ### 1. iA9MEM15.db (Table: `readings`)

@@ -1,30 +1,45 @@
-FROM ubuntu:latest
+FROM ubuntu:24.04 AS build
 
-# ปิดการถาม Interactive
 ENV DEBIAN_FRONTEND=noninteractive
 
-# (เลือกเปิดส่วนนี้หากรันแล้วเจอ Error ว่าหา Library .so ไม่เจอ)
-# RUN apt-get update && apt-get install -y libsqlite3-0 libssl3 && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    ca-certificates \
+    cmake \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /workspace
+COPY . .
 
-# ก๊อปปี้ไฟล์จากเครื่อง Host เข้าไปใน Container
-COPY build/main /usr/local/bin/power-tag
-COPY run.sh /workspace/run.sh
-COPY iPM2xxx.db /workspace/iPM2xxx.db
-COPY iA9MEM15.db /workspace/iA9MEM15.db
-COPY .env /workspace/.env
+RUN cmake -S Library/paho.mqtt.c -B /tmp/paho-build \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr/local \
+    -DPAHO_WITH_SSL=ON \
+    -DPAHO_BUILD_SHARED=OFF \
+    -DPAHO_BUILD_STATIC=ON \
+    -DPAHO_BUILD_SAMPLES=OFF \
+    -DPAHO_ENABLE_TESTING=OFF \
+    -DPAHO_ENABLE_CPACK=OFF \
+    && cmake --build /tmp/paho-build --parallel \
+    && cmake --install /tmp/paho-build
 
-# ให้สิทธิ์การรันเฉพาะไฟล์โปรแกรมและสคริปต์
-RUN chmod +x /usr/local/bin/power-tag
-RUN chmod +x /workspace/run.sh
+RUN cmake -S . -B /tmp/power-meter-build -DCMAKE_BUILD_TYPE=Release \
+    && cmake --build /tmp/power-meter-build --parallel
 
-# สิทธิ์การเขียนไฟล์สำหรับ Database (สำคัญมากเพื่อให้ SQLite Insert ได้)
-RUN chmod 666 /workspace/iPM2xxx.db
-RUN chmod 666 /workspace/iA9MEM15.db
+FROM ubuntu:24.04 AS runtime
 
-# ตั้งค่า Token เป็น Environment Variable (สามารถเปลี่ยนตอน docker run ได้)
-ENV TB_TOKEN="jJQl5@bMy0S#$/hmxtOo"
+ENV DEBIAN_FRONTEND=noninteractive
 
-# สั่งรันผ่าน run.sh
-CMD ["/bin/bash", "/workspace/run.sh"]
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    libssl3 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /workspace
+COPY --from=build /tmp/power-meter-build/main /usr/local/bin/power-tag
+COPY run.sh /usr/local/bin/power-tag-entrypoint
+
+RUN chmod +x /usr/local/bin/power-tag-entrypoint
+
+ENTRYPOINT ["/usr/local/bin/power-tag-entrypoint"]

@@ -1,0 +1,9 @@
+.git
+**/.git
+.env
+*.db
+*.sqlite
+*.sqlite3
+build
+build2
+Library/paho-mqtt

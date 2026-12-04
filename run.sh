@@ -1,20 +1,6 @@
-#!/bin/bash
-set -e
+#!/bin/sh
+set -eu
 
-echo "Starting Power-Tag Service..."
+: "${TB_TOKEN:?Set TB_TOKEN before starting the container}"
 
-# ใช้ Path ที่เรา COPY ไปไว้ใน Dockerfile
-EXECUTABLE="/usr/local/bin/power-tag"
-
-# ตรวจสอบว่ามี Token ส่งผ่านมาทาง Environment Variable หรือไม่ 
-# ถ้าไม่มีให้ใช้ค่า Default ที่ระบุไว้ในนี้
-TOKEN=${TB_TOKEN:-'jJQl5@bMy0S#$/hmxtOo'}
-
-if [ -f "$EXECUTABLE" ]; then
-    echo "Running with Token: $TOKEN"
-    # รันโปรแกรมโดยส่ง Token เป็น argument
-    "$EXECUTABLE" "$TOKEN"
-else
-    echo "Error: Executable not found at $EXECUTABLE"
-    exit 1
-fi
+exec /usr/local/bin/power-tag "$TB_TOKEN"
