@@ -275,6 +275,8 @@ int main(int argc, char *argv[]) {
                 std::chrono::system_clock::now().time_since_epoch()).count();
 
                 tb.sendTelemetry(now_ms, energyDoc);
+                std::cout << "Sent energy/second(kWh)="
+                          << format2(energy.delta_kWh) << "\n";
 
                   const char* sqlInsert =
                     "INSERT INTO energy_delta (timestamp, delta_kwh) "

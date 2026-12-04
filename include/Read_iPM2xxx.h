@@ -169,6 +169,17 @@ inline void SetupDatabasePM(sqlite3 *db) {
     return;
   }
 
+  const char *sqlInitializeEnergyState =
+      "INSERT OR IGNORE INTO energy_state (id, prev_wh, updated_at) "
+      "VALUES (1, 0, strftime('%s','now'));";
+  rc = sqlite3_exec(db, sqlInitializeEnergyState, 0, 0, &errMsg);
+  if (rc != SQLITE_OK) {
+    std::cerr << "SQL error (initialize energy state): " << errMsg
+              << std::endl;
+    sqlite3_free(errMsg);
+    return;
+  }
+
   // 2. Cleanup old data (> 2 days)
   const char *sqlCleanup = "DELETE FROM readings_pm2xxx WHERE timestamp < "
                            "strftime('%s', 'now', '-2 days');";
